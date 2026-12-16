@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>મજૂર હાજરી અને માસિક પગાર રજિસ્ટર</title>
+<style>
+:root{--blue:#5965f2;--blue2:#7884ff;--navy:#111a35;--bg:#f4f6fc;--ink:#17213b;--muted:#75809a;--line:#e8ebf4;--green:#079b78;--red:#e05269;--gold:#e8ad4b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 8% 0%,#e9edff 0,transparent 34%),linear-gradient(180deg,#f7f8fd,#f1f4fa);font-family:Inter,system-ui,"Noto Sans Gujarati",sans-serif;color:var(--ink);letter-spacing:.05px}
+header{position:relative;overflow:hidden;color:#fff;padding:30px 16px 52px;background:linear-gradient(118deg,#101a38 0%,#202e65 54%,#505ce0 100%)}
+header:before,header:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+header:before{width:360px;height:360px;right:-70px;top:-220px;border:1px solid #ffffff22;box-shadow:0 0 0 34px #ffffff08,0 0 0 70px #ffffff06}
+header:after{width:180px;height:180px;right:20%;bottom:-145px;background:#8290ff20;filter:blur(2px)}
+header .wrap{position:relative;z-index:1}
+header h1{margin:0;font-size:clamp(24px,4vw,35px);font-weight:850;letter-spacing:-.5px}
+header p{margin:9px 0 0;color:#d9defd;font-size:14px}
+.wrap{max-width:1320px;margin:auto;padding:0 18px}
+main{margin-top:-25px;padding-bottom:48px;position:relative;z-index:2}
+.panel,.stat{background:#fff;border:1px solid #e9ecf5;border-radius:20px;box-shadow:0 12px 36px #25336b0b,0 2px 7px #25336b05}
+.panel{overflow:hidden;margin-bottom:18px;transition:box-shadow .2s ease,transform .2s ease}
+.panel:hover{box-shadow:0 16px 42px #25336b12,0 3px 9px #25336b07}
+.panelhead{padding:18px 21px;border-bottom:1px solid #eef0f6;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(180deg,#fff,#fcfcff)}
+.panelhead h2{font-size:17px;margin:0;font-weight:800;letter-spacing:-.15px}
+.content{padding:18px 21px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:7px}
+label{font-size:12px;color:#65718e;font-weight:750;letter-spacing:.15px}
+input,select{width:100%;min-width:0;border:1px solid #e1e6f0;border-radius:12px;padding:11px 12px;font:inherit;font-size:14px;background:#fbfcff;color:var(--ink);outline:none;transition:border .18s,box-shadow .18s,background .18s}
+input:focus,select:focus{border-color:#7b86ff;background:#fff;box-shadow:0 0 0 4px #5965f21a}
+button{border:0;border-radius:12px;padding:11px 15px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:transform .16s,box-shadow .16s,filter .16s}
+button:hover{transform:translateY(-1px);filter:brightness(1.02)}
+button:active{transform:translateY(0)}
+.primary{background:linear-gradient(135deg,#5865f2,#7884ff);color:#fff;box-shadow:0 7px 16px #5965f232}
+.soft{background:#f0f2ff;color:#4654d5;border:1px solid #e4e7ff}
+.danger{background:#fff1f3;color:#d5445d;border:1px solid #ffe0e5}
+.green{background:#e9faf4;color:#078361;border:1px solid #d4f3e7}
+.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat{padding:19px 20px;position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;width:82px;height:82px;border-radius:50%;right:-28px;top:-30px;background:linear-gradient(135deg,#edf0ff,#f8f9ff)}
+.stat span{display:block;color:#74809a;font-size:12px;font-weight:700;position:relative;z-index:1}
+.stat strong{display:block;font-size:clamp(20px,2.5vw,27px);margin-top:7px;font-weight:850;letter-spacing:-.5px;position:relative;z-index:1;color:#1b2850}
+.stat:nth-child(3) strong{color:#4654d5}.stat:nth-child(4) strong{color:#078361}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;background:#f5f6fb;border:1px solid #edf0f6;padding:6px;border-radius:14px;width:max-content;max-width:100%}
+.tab{background:transparent;color:#68738d;border-radius:10px;padding:10px 14px}
+.tab.active{background:#fff;color:#4654d5;box-shadow:0 3px 12px #28346b12;border:1px solid #e9ebfb}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:780px}
+th,td{padding:13px 12px;border-bottom:1px solid #edf0f6;text-align:left;white-space:nowrap;font-size:13px}
+th{background:#f8f9fd;color:#78839c;font-size:11px;font-weight:800;letter-spacing:.35px;text-transform:none}
+tbody tr{transition:background .15s}tbody tr:hover{background:#fafbff}
+tbody tr:last-child td{border-bottom:0}
+td input,td select{padding:8px 9px;min-width:78px;border-radius:9px;background:#fff}
+.nameinput{min-width:140px}
+.positive{color:var(--green);font-weight:850}.negative{color:var(--red);font-weight:850}
+.muted{color:var(--muted)}
+.empty{text-align:center;padding:32px 18px;color:#8993a9;font-size:13px}
+.note{font-size:12px;color:#7d879e;line-height:1.7}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:30px;background:#f0f2ff;color:#5360dc;font-size:11px;font-weight:800;border:1px solid #e5e8ff}
+#monthPick{min-width:150px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.wrap{padding:0 11px}header{padding:23px 0 43px}.content{padding:14px}.panelhead{padding:15px}.grid{gap:11px}.tabs{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tab{padding:10px 8px;font-size:12px}.stats{gap:9px}.stat{padding:15px}.actions{width:100%}.actions button{flex:1}.panelhead .actions .field{flex:1;min-width:130px}}
+@media print{body{background:white}header{background:white;color:#111;padding:8px 0}header p{color:#555}main{margin:0}.no-print{display:none!important}.panel,.stat{box-shadow:none;border:1px solid #ddd}.wrap{max-width:none;padding:0}table{min-width:0}th,td{padding:5px;font-size:10px}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>મજૂર હાજરી અને પગાર રજિસ્ટર</h1><p>તમારા કામદારોનો હિસાબ — હવે વધુ સરળ, સુંદર અને વ્યવસ્થિત</p></div></header>
+<main class="wrap">
+<section class="panel no-print"><div class="panelhead"><h2>મજૂર ઉમેરો</h2><span class="pill">એક વખત નામ ઉમેરો</span></div>
+<div class="content"><div class="grid">
+<div class="field"><label>મજૂરનું નામ</label><input id="newName" placeholder="નામ લખો"></div>
+<div class="field"><label>દિવસનો મજૂરી ભાવ (₹)</label><input id="newWage" type="number" min="0" placeholder="જેમ કે 500"></div>
+<div class="field"><label>શરૂઆતનો ઉપાડ (₹)</label><input id="newAdvance" type="number" min="0" value="0"></div>
+<div class="field" style="justify-content:end"><button class="primary" id="addWorker">＋ મજૂર ઉમેરો</button></div>
+</div></div></section>
+
+<section class="panel no-print"><div class="panelhead"><h2>હાજરી નોંધો</h2><span class="pill">તારીખ પ્રમાણે</span></div>
+<div class="content"><div class="grid">
+<div class="field"><label>તારીખ</label><input type="date" id="workDate"></div>
+<div class="field"><label>મજૂર પસંદ કરો</label><select id="workerSelect"></select></div>
+<div class="field"><label>આજની હાજરી</label><select id="dayStatus"><option value="1">આખી હાજરી (1 દિવસ)</option><option value="0.5">અડધી હાજરી (0.5 દિવસ)</option><option value="0">ગેરહાજર (0 દિવસ)</option></select></div>
+<div class="field" style="justify-content:end"><button class="primary" id="saveAttendance">હાજરી સેવ કરો</button></div>
+</div><p class="note">એક જ તારીખે એ જ મજૂરની હાજરી ફરી સેવ કરશો તો જૂની નોંધ બદલાઈ જશે.</p></div></section>
+
+<section class="stats">
+<div class="stat"><span>આ મહિનાના મજૂરો</span><strong id="sWorkers">0</strong></div>
+<div class="stat"><span>કુલ હાજરી (દિવસ)</span><strong id="sDays">0</strong></div>
+<div class="stat"><span>કુલ મજૂરી</span><strong id="sWages">₹0</strong></div>
+<div class="stat"><span>બાકી ચૂકવવાના</span><strong id="sDue">₹0</strong></div>
+</section>
+
+<section class="panel"><div class="panelhead"><h2>માસિક રિપોર્ટ</h2><div class="actions no-print"><div class="field"><label>મહિનો પસંદ કરો</label><input type="month" id="monthPick"></div><button class="soft" onclick="window.print()">પ્રિન્ટ / PDF</button><button class="soft" id="exportCsv">CSV ડાઉનલોડ</button></div></div>
+<div class="content"><div class="tabs no-print"><button class="tab active" data-view="summary">માસિક પગાર સારાંશ</button><button class="tab" data-view="calendar">દિવસ પ્રમાણે હાજરી</button><button class="tab" data-view="workers">મજૂર યાદી</button><button class="tab" data-view="advances">ઉપાડ નોંધો</button></div></div>
+<div id="summaryView" class="tablewrap"><table><thead><tr><th>ક્રમ</th><th>મજૂરનું નામ</th><th>આખી હાજરી</th><th>અડધી હાજરી</th><th>કુલ દિવસ</th><th>દિવસનો ભાવ</th><th>કુલ મજૂરી</th><th>ઉપાડ</th><th>અલગ ઉપાડ</th><th>કુલ ઉપાડ</th><th>બાકી પગાર</th></tr></thead><tbody id="summaryRows"></tbody></table><div class="empty" id="summaryEmpty">આ મહિના માટે કોઈ મજૂરનો રેકોર્ડ નથી.</div></div>
+<div id="calendarView" class="tablewrap" hidden><table><thead id="calendarHead"></thead><tbody id="calendarRows"></tbody></table><div class="empty" id="calendarEmpty">આ મહિના માટે હાજરી નોંધો ઉપલબ્ધ નથી.</div></div>
+<div id="workersView" class="tablewrap" hidden><table><thead><tr><th>ક્રમ</th><th>મજૂરનું નામ બદલો</th><th>દિવસનો ભાવ બદલો (₹)</th><th>શરૂઆતનો ઉપાડ (₹)</th><th>સેવ કરો</th><th>કાઢો</th></tr></thead><tbody id="workerRows"></tbody></table><div class="empty" id="workerEmpty">હજુ મજૂર ઉમેર્યા નથી.</div></div>
+<div id="advancesView" hidden>
+ <div class="content no-print"><div class="grid">
+  <div class="field"><label>ઉપાડની તારીખ</label><input type="date" id="advanceDate"></div>
+  <div class="field"><label>મજૂર</label><select id="advanceWorker"></select></div>
+  <div class="field"><label>ઉપાડનો પ્રકાર</label><select id="advanceType"><option value="regular">ઉપાડ</option><option value="extra">અલગ ઉપાડ</option></select></div>
+  <div class="field"><label>રકમ (₹)</label><input type="number" id="advanceAmount" min="0" placeholder="રકમ"></div>
+ </div><div class="actions" style="margin-top:12px"><button class="primary" id="addAdvance">ઉપાડ સેવ કરો</button></div></div>
+ <div class="tablewrap"><table style="min-width:600px"><thead><tr><th>તારીખ</th><th>મજૂર</th><th>પ્રકાર</th><th>રકમ</th><th>કાઢો</th></tr></thead><tbody id="advanceRows"></tbody></table><div class="empty" id="advanceEmpty">હજુ ઉપાડ નોંધ્યો નથી.</div></div>
+</div>
+<div class="content note">ગણતરી: કુલ દિવસ = આખી હાજરી + (અડધી હાજરી × 0.5). કુલ મજૂરી = કુલ દિવસ × દિવસનો ભાવ. બાકી પગાર = કુલ મજૂરી − ઉપાડ − અલગ ઉપાડ. ઉપાડની નોંધ મહિના પ્રમાણે રાખવામાં આવે છે.</div>
+</section>
+<p class="note">મજૂરનું નામ, દિવસનો ભાવ અને શરૂઆતનો ઉપાડ બદલવા માટે “મજૂર યાદી” ટેબમાં ફેરફાર કરીને “સેવ કરો” દબાવો. હાજરી બદલવા માટે એ જ તારીખ અને મજૂર પસંદ કરીને નવી હાજરી સેવ કરો. ભાવમાં ફેરફાર કરવાથી પસંદ કરેલા મહિના માટે પગાર ફરી ગણાશે. ડેટા આ બ્રાઉઝરમાં સેવ થાય છે; સમયાંતરે CSV ડાઉનલોડ કરીને સાચવો.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),today=new Date(),iso=today.toISOString().slice(0,10);
+let db={workers:[],attendance:{},advances:[]};try{db=Object.assign(db,JSON.parse(localStorage.getItem('attendanceMonthlyV2')||'{}'))}catch(e){}
+if(!db.workers)db.workers=[];if(!db.attendance)db.attendance={};if(!db.advances)db.advances=[];
+$('workDate').value=iso;$('advanceDate').value=iso;$('monthPick').value=iso.slice(0,7);
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const month=()=> $('monthPick').value||iso;
+function save(){localStorage.setItem('attendanceMonthlyV2',JSON.stringify(db));render()}
+function daysInMonth(m){let [y,mo]=m.split('-').map(Number);return new Date(y,mo,0).getDate()}
+function datesFor(m){return Array.from({length:daysInMonth(m)},(_,i)=>m+'-'+String(i+1).padStart(2,'0'))}
+function recalc(wid,m){let full=0,half=0;datesFor(m).forEach(d=>{let v=db.attendance[d]?.[wid];if(Number(v)===1)full++;else if(Number(v)===0.5)half++});let adv=0,extra=0;db.advances.filter(a=>a.workerId===wid&&a.date.startsWith(m)).forEach(a=>{if(a.type==='extra')extra+=Number(a.amount);else adv+=Number(a.amount)});let totalDays=full+half*.5,w=db.workers.find(x=>x.id===wid),wages=totalDays*Number(w?.wage||0);return{full,half,totalDays,adv,extra,wages,due:wages-adv-extra}}
+function refreshSelects(){let opts=db.workers.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');$('workerSelect').innerHTML=opts||'<option value="">પહેલા મજૂર ઉમેરો</option>';$('advanceWorker').innerHTML=opts||'<option value="">પહેલા મજૂર ઉમેરો</option>'}
+function render(){refreshSelects();let m=month(),tot={days:0,wages:0,due:0};$('summaryRows').innerHTML='';db.workers.forEach((w,i)=>{let c=recalc(w.id,m);tot.days+=c.totalDays;tot.wages+=c.wages;tot.due+=c.due;let tr=document.createElement('tr');tr.innerHTML=`<td>${i+1}</td><td>${esc(w.name)}</td><td>${c.full}</td><td>${c.half}</td><td><b>${c.totalDays}</b></td><td>${money(w.wage)}</td><td>${money(c.wages)}</td><td>${money(c.adv)}</td><td>${money(c.extra)}</td><td>${money(c.adv+c.extra)}</td><td class="${c.due<0?'negative':'positive'}">${money(c.due)}</td>`;$('summaryRows').appendChild(tr)});
+$('summaryEmpty').style.display=db.workers.length?'none':'block';$('sWorkers').textContent=db.workers.length;$('sDays').textContent=tot.days;$('sWages').textContent=money(tot.wages);$('sDue').textContent=money(tot.due);
+let dates=datesFor(m);$('calendarHead').innerHTML='<tr><th>મજૂર</th>'+dates.map(d=>`<th>${Number(d.slice(-2))}</th>`).join('')+'<th>કુલ દિવસ</th></tr>';$('calendarRows').innerHTML='';db.workers.forEach(w=>{let c=recalc(w.id,m),tr=document.createElement('tr');tr.innerHTML=`<td><b>${esc(w.name)}</b></td>`+dates.map(d=>{let v=db.attendance[d]?.[w.id];return `<td>${v===1?'આખી':Number(v)===.5?'અડધી':v===0?'ગેરહાજર':'—'}</td>`}).join('')+`<td><b>${c.totalDays}</b></td>`;$('calendarRows').appendChild(tr)});$('calendarEmpty').style.display=db.workers.length?'none':'block';
+$('workerRows').innerHTML='';db.workers.forEach((w,i)=>{let tr=document.createElement('tr');tr.innerHTML=`<td>${i+1}</td><td><input class="nameinput" id="editname-${w.id}" value="${esc(w.name)}" aria-label="મજૂરનું નામ"></td><td><input type="number" min="0" id="editwage-${w.id}" value="${Number(w.wage)||0}" aria-label="દિવસનો ભાવ"></td><td><input type="number" min="0" id="editopening-${w.id}" value="${Number(w.openingAdvance)||0}" aria-label="શરૂઆતનો ઉપાડ"></td><td><button class="green" data-edit="${w.id}">સેવ કરો</button></td><td><button class="danger" data-remove="${w.id}">કાઢો</button></td>`;$('workerRows').appendChild(tr)});$('workerEmpty').style.display=db.workers.length?'none':'block';
+$('advanceRows').innerHTML='';let shown=db.advances.filter(a=>a.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date));shown.forEach(a=>{let w=db.workers.find(x=>x.id===a.workerId);let tr=document.createElement('tr');tr.innerHTML=`<td>${a.date}</td><td>${esc(w?.name||'કાઢી નાખેલ મજૂર')}</td><td>${a.type==='extra'?'અલગ ઉપાડ':'ઉપાડ'}</td><td>${money(a.amount)}</td><td><button class="danger" data-advremove="${a.id}">કાઢો</button></td>`;$('advanceRows').appendChild(tr)});$('advanceEmpty').style.display=shown.length?'none':'block';
+}
+$('addWorker').onclick=()=>{let name=$('newName').value.trim(),wage=Number($('newWage').value),opening=Number($('newAdvance').value||0);if(!name||!$('newWage').value||wage<0||opening<0){alert('મજૂરનું નામ અને યોગ્ય મજૂરી ભાવ દાખલ કરો.');return}db.workers.push({id:'w'+Date.now()+Math.random().toString(16).slice(2,6),name,wage,openingAdvance:opening});$('newName').value='';$('newWage').value='';$('newAdvance').value=0;save()};
+$('saveAttendance').onclick=()=>{let d=$('workDate').value,id=$('workerSelect').value;if(!d||!id){alert('તારીખ અને મજૂર પસંદ કરો.');return}db.attendance[d]=db.attendance[d]||{};db.attendance[d][id]=Number($('dayStatus').value);save();alert('હાજરી સેવ થઈ ગઈ.')};
+$('addAdvance').onclick=()=>{let date=$('advanceDate').value,id=$('advanceWorker').value,amount=Number($('advanceAmount').value);if(!date||!id||!$('advanceAmount').value||amount<=0){alert('તારીખ, મજૂર અને ઉપાડની રકમ દાખલ કરો.');return}db.advances.push({id:'a'+Date.now()+Math.random().toString(16).slice(2,5),date,workerId:id,type:$('advanceType').value,amount});$('advanceAmount').value='';save()};
+document.body.addEventListener('click',e=>{let editId=e.target.dataset.edit;if(editId){let w=db.workers.find(x=>x.id===editId);if(w){let name=$('editname-'+editId).value.trim(),wage=Number($('editwage-'+editId).value),opening=Number($('editopening-'+editId).value);if(!name||wage<0||opening<0||$('editwage-'+editId).value===''||$('editopening-'+editId).value===''){alert('નામ, મજૂરી ભાવ અને શરૂઆતનો ઉપાડ યોગ્ય રીતે દાખલ કરો.');return}w.name=name;w.wage=wage;w.openingAdvance=opening;save();alert('મજૂરની માહિતી બદલાઈને સેવ થઈ ગઈ.')}}let id=e.target.dataset.remove;if(id){if(confirm('આ મજૂરને અને તેની હાજરી/ઉપાડની નોંધો કાઢી નાખવી છે?')){db.workers=db.workers.filter(w=>w.id!==id);Object.keys(db.attendance).forEach(d=>delete db.attendance[d][id]);db.advances=db.advances.filter(a=>a.workerId!==id);save()}}let aid=e.target.dataset.advremove;if(aid){db.advances=db.advances.filter(a=>a.id!==aid);save()}});
+$('monthPick').onchange=render;
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['summary','calendar','workers','advances'].forEach(v=>$(v+'View').hidden=b.dataset.view!==v)});
+$('exportCsv').onclick=()=>{let m=month(),rows=[['મજૂર','આખી હાજરી','અડધી હાજરી','કુલ દિવસ','દિવસનો ભાવ','કુલ મજૂરી','ઉપાડ','અલગ ઉપાડ','બાકી પગાર']];db.workers.forEach(w=>{let c=recalc(w.id,m);rows.push([w.name,c.full,c.half,c.totalDays,w.wage,c.wages,c.adv,c.extra,c.due])});let csv='\uFEFF'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='masik-pagar-'+m+'.csv';a.click();URL.revokeObjectURL(a.href)};
+render();
+</script></body></html>
