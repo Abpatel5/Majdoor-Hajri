@@ -76,7 +76,7 @@ td input,td select{padding:8px 9px;min-width:78px;border-radius:9px;background:#
 </style></head>
 <body>
 <header><div class="wrap"><h1>મજૂર હાજરી અને પગાર રજિસ્ટર</h1><p>તમારા કામદારોનો હિસાબ — હવે વધુ સરળ, સુંદર અને વ્યવસ્થિત</p></div></header>
-<main class="wrap">
+<main class="wrap">\n<section id="printReport"></section>
 <section class="panel no-print"><div class="panelhead"><h2>મજૂર ઉમેરો</h2><span class="pill">એક વખત નામ ઉમેરો</span></div>
 <div class="content"><div class="grid">
 <div class="field"><label>મજૂરનું નામ</label><input id="newName" placeholder="નામ લખો"></div>
@@ -120,7 +120,7 @@ td input,td select{padding:8px 9px;min-width:78px;border-radius:9px;background:#
   <div class="field" style="justify-content:end"><button class="primary" id="monthlyAttendancePdf">માસિક હાજરી PDF</button></div>
   <div class="field" style="justify-content:end"><button class="primary" id="yearlyAttendancePdf">વાર્ષિક હાજરી PDF</button></div>
  </div>
- <p class="note">માસિક PDFમાં તારીખ પ્રમાણે 1 / 0.5 / 0 હાજરી દેખાશે. વાર્ષિક PDFમાં દરેક મહિનાના કુલ હાજરી દિવસ અને વર્ષનો કુલ બતાવશે.</p>
+ <p class="note">માસિક PDF માટે ઉપર પસંદ કરેલો મહિનો વપરાશે. વાર્ષિક PDF માટે નીચે વર્ષ પસંદ કરો. PDF ખોલીને Print → Save as PDF પસંદ કરો.</p>
 </div>
 <div class="content note">ગણતરી: કુલ દિવસ = આખી હાજરી + (અડધી હાજરી × 0.5). કુલ મજૂરી = કુલ દિવસ × દિવસનો ભાવ. બાકી પગાર = કુલ મજૂરી − ઉપાડ − અલગ ઉપાડ. ઉપાડની નોંધ મહિના પ્રમાણે રાખવામાં આવે છે.</div>
 </section>
@@ -148,9 +148,48 @@ $('advanceRows').innerHTML='';let shown=db.advances.filter(a=>a.date.startsWith(
 $('addWorker').onclick=()=>{let name=$('newName').value.trim(),wage=Number($('newWage').value),opening=Number($('newAdvance').value||0);if(!name||!$('newWage').value||wage<0||opening<0){alert('મજૂરનું નામ અને યોગ્ય મજૂરી ભાવ દાખલ કરો.');return}db.workers.push({id:'w'+Date.now()+Math.random().toString(16).slice(2,6),name,wage,openingAdvance:opening});$('newName').value='';$('newWage').value='';$('newAdvance').value=0;save()};
 $('saveAttendance').onclick=()=>{let d=$('workDate').value,id=$('workerSelect').value;if(!d||!id){alert('તારીખ અને મજૂર પસંદ કરો.');return}db.attendance[d]=db.attendance[d]||{};db.attendance[d][id]=Number($('dayStatus').value);save();alert('હાજરી સેવ થઈ ગઈ.')};
 $('addAdvance').onclick=()=>{let date=$('advanceDate').value,id=$('advanceWorker').value,amount=Number($('advanceAmount').value);if(!date||!id||!$('advanceAmount').value||amount<=0){alert('તારીખ, મજૂર અને ઉપાડની રકમ દાખલ કરો.');return}db.advances.push({id:'a'+Date.now()+Math.random().toString(16).slice(2,5),date,workerId:id,type:$('advanceType').value,amount});$('advanceAmount').value='';save()};
-document.body.addEventListener('click',e=>{let editId=e.target.dataset.edit;if(editId){let w=db.workers.find(x=>x.id===editId);if(w){let name=$('editname-'+editId).value.trim(),wage=Number($('editwage-'+editId).value),opening=Number($('editopening-'+editId).value);if(!name||wage<0||opening<0||$('editwage-'+editId).value===''||$('editopening-'+editId).value===''){alert('નામ, મજૂરી ભાવ અને શરૂઆતનો ઉપાડ યોગ્ય રીતે દાખલ કરો.');return}w.name=name;w.wage=wage;w.openingAdvance=opening;save();alert('મજૂરની માહિતી બદલાઈને સેવ થઈ ગઈ.')}}let id=e.target.dataset.remove;if(id){if(confirm('આ મજૂરને અને તેની હાજરી/ઉપાડની નોંધો કાઢી નાખવી છે?')){db.workers=db.workers.filter(w=>w.id!==id);Object.keys(db.attendance).forEach(d=>delete db.attendance[d][id]);db.advances=db.advances.filter(a=>a.workerId!==id);save()}}let aid=e.target.dataset.advremove;if(aid){db.advances=db.advances.filter(a=>a.id!==aid);save()}});
+$('workerRows').addEventListener('click',e=>{
+ const btn=e.target.closest('button');if(!btn)return;
+ const editId=btn.dataset.edit;
+ if(editId){const w=db.workers.find(x=>x.id===editId);if(!w)return;
+  const name=$('editname-'+editId).value.trim(),wage=Number($('editwage-'+editId).value),opening=Number($('editopening-'+editId).value);
+  if(!name||wage<0||opening<0||$('editwage-'+editId).value===''||$('editopening-'+editId).value===''){alert('નામ, મજૂરી ભાવ અને શરૂઆતનો ઉપાડ યોગ્ય રીતે દાખલ કરો.');return}
+  w.name=name;w.wage=wage;w.openingAdvance=opening;save();alert('મજૂરની માહિતી બદલાઈને સેવ થઈ ગઈ.');return;
+ }
+ const id=btn.dataset.remove;
+ if(id){const w=db.workers.find(x=>x.id===id);if(!w)return;
+  if(confirm('“'+w.name+'” અને તેની હાજરી/ઉપાડની નોંધો કાઢી નાખવી છે?')){
+   db.workers=db.workers.filter(x=>x.id!==id);
+   Object.keys(db.attendance).forEach(d=>{if(db.attendance[d])delete db.attendance[d][id]});
+   db.advances=db.advances.filter(a=>a.workerId!==id);save();
+  }
+ }
+});
+$('advanceRows').addEventListener('click',e=>{const btn=e.target.closest('button[data-advremove]');if(btn&&confirm('આ ઉપાડની નોંધ કાઢી નાખવી છે?')){const aid=btn.dataset.advremove;db.advances=db.advances.filter(a=>a.id!==aid);save()}});
 $('monthPick').onchange=render;
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['summary','calendar','workers','advances'].forEach(v=>$(v+'View').hidden=b.dataset.view!==v)});
 $('exportCsv').onclick=()=>{let m=month(),rows=[['મજૂર','આખી હાજરી','અડધી હાજરી','કુલ દિવસ','દિવસનો ભાવ','કુલ મજૂરી','ઉપાડ','અલગ ઉપાડ','બાકી પગાર']];db.workers.forEach(w=>{let c=recalc(w.id,m);rows.push([w.name,c.full,c.half,c.totalDays,w.wage,c.wages,c.adv,c.extra,c.due])});let csv='\uFEFF'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='masik-pagar-'+m+'.csv';a.click();URL.revokeObjectURL(a.href)};
-render();
+$('yearPick').value=String(today.getFullYear());
+function showPdfReport(kind){
+ const host=$('printReport');let html='';
+ if(kind==='month'){
+  const m=month(),dates=datesFor(m);
+  html='<h1>માસિક હાજરી રિપોર્ટ</h1><p>મહિનો: '+esc(m)+' | 1 = આખી હાજરી, 0.5 = અડધી હાજરી, 0 = ગેરહાજર</p><table><thead><tr><th>મજૂરનું નામ</th>'+dates.map(d=>'<th>'+Number(d.slice(-2))+'</th>').join('')+'<th>કુલ દિવસ</th></tr></thead><tbody>';
+  db.workers.forEach(w=>{const total=recalc(w.id,m).totalDays;html+='<tr><td>'+esc(w.name)+'</td>'+dates.map(d=>{const v=db.attendance[d]?.[w.id];return '<td>'+(v===undefined?'—':Number(v)===1?'1':Number(v)===0.5?'0.5':'0')+'</td>'}).join('')+'<td><b>'+total+'</b></td></tr>'});
+  html+='</tbody></table>';
+ }else{
+  const y=String($('yearPick').value||today.getFullYear());
+  if(!/^\d{4}$/.test(y)||Number(y)<2000||Number(y)>2100){alert('2000 થી 2100 વચ્ચેનું યોગ્ય વર્ષ પસંદ કરો.');return}
+  html='<h1>વાર્ષિક હાજરી રિપોર્ટ</h1><p>વર્ષ: '+esc(y)+' | મહિના પ્રમાણે કુલ હાજરી દિવસ</p><table><thead><tr><th>મજૂરનું નામ</th>'+['જાન્યુઆરી','ફેબ્રુઆરી','માર્ચ','એપ્રિલ','મે','જૂન','જુલાઈ','ઓગસ્ટ','સપ્ટેમ્બર','ઓક્ટોબર','નવેમ્બર','ડિસેમ્બર'].map(x=>'<th>'+x+'</th>').join('')+'<th>વર્ષનું કુલ</th></tr></thead><tbody>';
+  db.workers.forEach(w=>{let total=0;const cells=Array.from({length:12},(_,i)=>{const m=y+'-'+String(i+1).padStart(2,'0'),v=recalc(w.id,m).totalDays;total+=v;return '<td>'+v+'</td>'}).join('');html+='<tr><td>'+esc(w.name)+'</td>'+cells+'<td><b>'+total+'</b></td></tr>'});
+  html+='</tbody></table>';
+ }
+ if(!db.workers.length)html+='<p>હજુ મજૂર ઉમેર્યા નથી.</p>';
+ host.innerHTML=html;
+ if(window.AndroidPrint&&typeof window.AndroidPrint.print==='function')window.AndroidPrint.print();
+ else{document.body.classList.add('printing');window.print();setTimeout(()=>document.body.classList.remove('printing'),1200)}
+}
+$('monthlyAttendancePdf').addEventListener('click',()=>showPdfReport('month'));
+$('yearlyAttendancePdf').addEventListener('click',()=>showPdfReport('year'));
+\nrender();
 </script></body></html>
