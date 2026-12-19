@@ -76,7 +76,7 @@ td input,td select{padding:8px 9px;min-width:78px;border-radius:9px;background:#
 </style></head>
 <body>
 <header><div class="wrap"><h1>મજૂર હાજરી અને પગાર રજિસ્ટર</h1><p>તમારા કામદારોનો હિસાબ — હવે વધુ સરળ, સુંદર અને વ્યવસ્થિત</p></div></header>
-<main class="wrap">\n<section id="printReport"></section>
+<section id="printReport"></section>\n<main class="wrap">
 <section class="panel no-print"><div class="panelhead"><h2>મજૂર ઉમેરો</h2><span class="pill">એક વખત નામ ઉમેરો</span></div>
 <div class="content"><div class="grid">
 <div class="field"><label>મજૂરનું નામ</label><input id="newName" placeholder="નામ લખો"></div>
@@ -191,5 +191,6 @@ function showPdfReport(kind){
 }
 $('monthlyAttendancePdf').addEventListener('click',()=>showPdfReport('month'));
 $('yearlyAttendancePdf').addEventListener('click',()=>showPdfReport('year'));
-\nrender();
+
+render();
 </script></body></html>
