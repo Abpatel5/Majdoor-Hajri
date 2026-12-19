@@ -60,7 +60,19 @@ td input,td select{padding:8px 9px;min-width:78px;border-radius:9px;background:#
 #monthPick{min-width:150px}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.wrap{padding:0 11px}header{padding:23px 0 43px}.content{padding:14px}.panelhead{padding:15px}.grid{gap:11px}.tabs{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tab{padding:10px 8px;font-size:12px}.stats{gap:9px}.stat{padding:15px}.actions{width:100%}.actions button{flex:1}.panelhead .actions .field{flex:1;min-width:130px}}
-@media print{body{background:white}header{background:white;color:#111;padding:8px 0}header p{color:#555}main{margin:0}.no-print{display:none!important}.panel,.stat{box-shadow:none;border:1px solid #ddd}.wrap{max-width:none;padding:0}table{min-width:0}th,td{padding:5px;font-size:10px}}
+#printReport{display:none}
+@media print{
+ @page{size:A4 landscape;margin:10mm}
+ body{background:white;color:#111}
+ body.printing>*{display:none!important}
+ body.printing>#printReport{display:block!important}
+ #printReport h1{font-size:20px;margin:0 0 5px}
+ #printReport p{font-size:11px;margin:4px 0 12px}
+ #printReport table{width:100%;min-width:0;border-collapse:collapse}
+ #printReport th,#printReport td{border:1px solid #bbb;padding:4px 5px;font-size:9px;text-align:center;white-space:normal}
+ #printReport th:first-child,#printReport td:first-child{text-align:left}
+ #printReport th{background:#eee!important;color:#111}
+}
 </style></head>
 <body>
 <header><div class="wrap"><h1>મજૂર હાજરી અને પગાર રજિસ્ટર</h1><p>તમારા કામદારોનો હિસાબ — હવે વધુ સરળ, સુંદર અને વ્યવસ્થિત</p></div></header>
@@ -101,6 +113,14 @@ td input,td select{padding:8px 9px;min-width:78px;border-radius:9px;background:#
   <div class="field"><label>રકમ (₹)</label><input type="number" id="advanceAmount" min="0" placeholder="રકમ"></div>
  </div><div class="actions" style="margin-top:12px"><button class="primary" id="addAdvance">ઉપાડ સેવ કરો</button></div></div>
  <div class="tablewrap"><table style="min-width:600px"><thead><tr><th>તારીખ</th><th>મજૂર</th><th>પ્રકાર</th><th>રકમ</th><th>કાઢો</th></tr></thead><tbody id="advanceRows"></tbody></table><div class="empty" id="advanceEmpty">હજુ ઉપાડ નોંધ્યો નથી.</div></div>
+</div>
+<div class="content no-print" style="padding-top:0">
+ <div class="grid">
+  <div class="field"><label>વાર્ષિક રિપોર્ટનું વર્ષ</label><input type="number" id="yearPick" min="2000" max="2100"></div>
+  <div class="field" style="justify-content:end"><button class="primary" id="monthlyAttendancePdf">માસિક હાજરી PDF</button></div>
+  <div class="field" style="justify-content:end"><button class="primary" id="yearlyAttendancePdf">વાર્ષિક હાજરી PDF</button></div>
+ </div>
+ <p class="note">માસિક PDFમાં તારીખ પ્રમાણે 1 / 0.5 / 0 હાજરી દેખાશે. વાર્ષિક PDFમાં દરેક મહિનાના કુલ હાજરી દિવસ અને વર્ષનો કુલ બતાવશે.</p>
 </div>
 <div class="content note">ગણતરી: કુલ દિવસ = આખી હાજરી + (અડધી હાજરી × 0.5). કુલ મજૂરી = કુલ દિવસ × દિવસનો ભાવ. બાકી પગાર = કુલ મજૂરી − ઉપાડ − અલગ ઉપાડ. ઉપાડની નોંધ મહિના પ્રમાણે રાખવામાં આવે છે.</div>
 </section>
