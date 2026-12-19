@@ -177,23 +177,7 @@ $('saveAttendance').onclick=()=>{let d=$('workDate').value,id=$('workerSelect').
 $('addAdvance').onclick=()=>{let date=$('advanceDate').value,id=$('advanceWorker').value,amount=Number($('advanceAmount').value);if(!date||!id||!$('advanceAmount').value||amount<=0){alert('તારીખ, મજૂર અને ઉપાડની રકમ દાખલ કરો.');return}db.advances.push({id:'a'+Date.now()+Math.random().toString(16).slice(2,5),date,workerId:id,type:$('advanceType').value,amount});$('advanceAmount').value='';save()};
 function editWorker(id){const w=db.workers.find(x=>x.id===id);if(!w)return;const name=$('editname-'+id).value.trim(),wt=$('editwage-'+id).value,ot=$('editopening-'+id).value,wage=Number(wt),opening=Number(ot);if(!name||wt===''||ot===''||!Number.isFinite(wage)||!Number.isFinite(opening)||wage<0||opening<0){alert('નામ, મજૂરી ભાવ અને શરૂઆતનો ઉપાડ યોગ્ય રીતે દાખલ કરો.');return}w.name=name;w.wage=wage;w.openingAdvance=opening;save();alert('મજૂરની માહિતી સેવ થઈ ગઈ.')}
 function deleteWorker(id){const w=db.workers.find(x=>x.id===id);if(!w)return;if(!confirm('“'+w.name+'” અને તેની હાજરી તથા ઉપાડની નોંધો કાઢી નાખવી છે?'))return;db.workers=db.workers.filter(x=>x.id!==id);Object.keys(db.attendance).forEach(d=>{if(db.attendance[d])delete db.attendance[d][id]});db.advances=db.advances.filter(a=>a.workerId!==id);save();alert('મજૂર અને તેની સંબંધિત નોંધો કાઢી નાખવામાં આવી.')}
-$('workerRows').addEventListener('click',e=>{
- const btn=e.target.closest('button');if(!btn)return;
- const editId=btn.dataset.edit;
- if(editId){const w=db.workers.find(x=>x.id===editId);if(!w)return;
-  const name=$('editname-'+editId).value.trim(),wage=Number($('editwage-'+editId).value),opening=Number($('editopening-'+editId).value);
-  if(!name||wage<0||opening<0||$('editwage-'+editId).value===''||$('editopening-'+editId).value===''){alert('નામ, મજૂરી ભાવ અને શરૂઆતનો ઉપાડ યોગ્ય રીતે દાખલ કરો.');return}
-  w.name=name;w.wage=wage;w.openingAdvance=opening;save();alert('મજૂરની માહિતી બદલાઈને સેવ થઈ ગઈ.');return;
- }
- const id=btn.dataset.remove;
- if(id){const w=db.workers.find(x=>x.id===id);if(!w)return;
-  if(confirm('“'+w.name+'” અને તેની હાજરી/ઉપાડની નોંધો કાઢી નાખવી છે?')){
-   db.workers=db.workers.filter(x=>x.id!==id);
-   Object.keys(db.attendance).forEach(d=>{if(db.attendance[d])delete db.attendance[d][id]});
-   db.advances=db.advances.filter(a=>a.workerId!==id);save();
-  }
- }
-});
+
 $('advanceRows').addEventListener('click',e=>{const btn=e.target.closest('button[data-advremove]');if(btn&&confirm('આ ઉપાડની નોંધ કાઢી નાખવી છે?')){const aid=btn.dataset.advremove;db.advances=db.advances.filter(a=>a.id!==aid);save()}});
 $('monthPick').onchange=render;
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['summary','calendar','workers','advances'].forEach(v=>$(v+'View').hidden=b.dataset.view!==v)});
