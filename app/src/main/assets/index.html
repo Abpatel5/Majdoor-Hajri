@@ -128,13 +128,26 @@ td input,td select{padding:8px 9px;min-width:78px;border-radius:9px;background:#
 </main>
 <script>
 const $=id=>document.getElementById(id),today=new Date(),iso=today.toISOString().slice(0,10);
-let db={workers:[],attendance:{},advances:[]};try{db=Object.assign(db,JSON.parse(localStorage.getItem('attendanceMonthlyV2')||'{}'))}catch(e){}
-if(!db.workers)db.workers=[];if(!db.attendance)db.attendance={};if(!db.advances)db.advances=[];
+const STORE_KEY='attendanceMonthlyV2';
+function readSavedData(){
+ let raw=null;
+ try{raw=window.AndroidStorage&&window.AndroidStorage.getItem(STORE_KEY)}catch(e){}
+ if(!raw){try{raw=window.localStorage.getItem(STORE_KEY)}catch(e){}}
+ if(!raw)return {workers:[],attendance:{},advances:[]};
+ try{const v=JSON.parse(raw);return {workers:Array.isArray(v.workers)?v.workers:[],attendance:v.attendance&&typeof v.attendance==='object'?v.attendance:{},advances:Array.isArray(v.advances)?v.advances:[]}}catch(e){return {workers:[],attendance:{},advances:[]}}
+}
+let db=readSavedData();
+function persistData(){
+ const raw=JSON.stringify(db);let nativeSaved=false;
+ try{if(window.AndroidStorage){nativeSaved=window.AndroidStorage.setItem(STORE_KEY,raw)===true}}catch(e){}
+ try{window.localStorage.setItem(STORE_KEY,raw)}catch(e){}
+ if(!nativeSaved&&!window.localStorage){throw new Error('આ ફોનમાં ડેટા સેવ કરવાની સુવિધા ઉપલબ્ધ નથી.')}
+}
 $('workDate').value=iso;$('advanceDate').value=iso;$('monthPick').value=iso.slice(0,7);
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const month=()=> $('monthPick').value||iso;
-function save(){localStorage.setItem('attendanceMonthlyV2',JSON.stringify(db));render()}
+function save(){persistData();render()}
 function daysInMonth(m){let [y,mo]=m.split('-').map(Number);return new Date(y,mo,0).getDate()}
 function datesFor(m){return Array.from({length:daysInMonth(m)},(_,i)=>m+'-'+String(i+1).padStart(2,'0'))}
 function recalc(wid,m){let full=0,half=0;datesFor(m).forEach(d=>{let v=db.attendance[d]?.[wid];if(Number(v)===1)full++;else if(Number(v)===0.5)half++});let adv=0,extra=0;db.advances.filter(a=>a.workerId===wid&&a.date.startsWith(m)).forEach(a=>{if(a.type==='extra')extra+=Number(a.amount);else adv+=Number(a.amount)});let totalDays=full+half*.5,w=db.workers.find(x=>x.id===wid),wages=totalDays*Number(w?.wage||0);return{full,half,totalDays,adv,extra,wages,due:wages-adv-extra}}
@@ -145,7 +158,21 @@ let dates=datesFor(m);$('calendarHead').innerHTML='<tr><th>મજૂર</th>'+da
 $('workerRows').innerHTML='';db.workers.forEach((w,i)=>{let tr=document.createElement('tr');tr.innerHTML=`<td>${i+1}</td><td><input class="nameinput" id="editname-${w.id}" value="${esc(w.name)}" aria-label="મજૂરનું નામ"></td><td><input type="number" min="0" id="editwage-${w.id}" value="${Number(w.wage)||0}" aria-label="દિવસનો ભાવ"></td><td><input type="number" min="0" id="editopening-${w.id}" value="${Number(w.openingAdvance)||0}" aria-label="શરૂઆતનો ઉપાડ"></td><td><button class="green" data-edit="${w.id}">સેવ કરો</button></td><td><button class="danger" data-remove="${w.id}">કાઢો</button></td>`;$('workerRows').appendChild(tr)});$('workerEmpty').style.display=db.workers.length?'none':'block';
 $('advanceRows').innerHTML='';let shown=db.advances.filter(a=>a.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date));shown.forEach(a=>{let w=db.workers.find(x=>x.id===a.workerId);let tr=document.createElement('tr');tr.innerHTML=`<td>${a.date}</td><td>${esc(w?.name||'કાઢી નાખેલ મજૂર')}</td><td>${a.type==='extra'?'અલગ ઉપાડ':'ઉપાડ'}</td><td>${money(a.amount)}</td><td><button class="danger" data-advremove="${a.id}">કાઢો</button></td>`;$('advanceRows').appendChild(tr)});$('advanceEmpty').style.display=shown.length?'none':'block';
 }
-$('addWorker').onclick=()=>{let name=$('newName').value.trim(),wage=Number($('newWage').value),opening=Number($('newAdvance').value||0);if(!name||!$('newWage').value||wage<0||opening<0){alert('મજૂરનું નામ અને યોગ્ય મજૂરી ભાવ દાખલ કરો.');return}db.workers.push({id:'w'+Date.now()+Math.random().toString(16).slice(2,6),name,wage,openingAdvance:opening});$('newName').value='';$('newWage').value='';$('newAdvance').value=0;save()};
+$('addWorker').type='button';
+$('addWorker').addEventListener('click',()=>{
+ try{
+  const name=$('newName').value.trim(),wageText=$('newWage').value,openingText=$('newAdvance').value;
+  const wage=Number(wageText),opening=Number(openingText||0);
+  if(!name){alert('મજૂરનું નામ લખો.');$('newName').focus();return}
+  if(wageText===''||!Number.isFinite(wage)||wage<0){alert('યોગ્ય દૈનિક મજૂરી ભાવ દાખલ કરો.');$('newWage').focus();return}
+  if(!Number.isFinite(opening)||opening<0){alert('યોગ્ય શરૂઆતનો ઉપાડ દાખલ કરો.');$('newAdvance').focus();return}
+  if(db.workers.some(w=>String(w.name).trim().toLowerCase()===name.toLowerCase())){if(!confirm('આ નામ પહેલેથી છે. ફરી ઉમેરવું છે?'))return}
+  db.workers.push({id:'w'+Date.now()+Math.random().toString(16).slice(2,8),name,wage,openingAdvance:opening});
+  persistData();render();
+  $('newName').value='';$('newWage').value='';$('newAdvance').value='0';
+  alert('મજૂર સફળતાપૂર્વક ઉમેરાયો.');
+ }catch(err){alert('મજૂર ઉમેરવામાં ભૂલ: '+err.message)}
+});
 $('saveAttendance').onclick=()=>{let d=$('workDate').value,id=$('workerSelect').value;if(!d||!id){alert('તારીખ અને મજૂર પસંદ કરો.');return}db.attendance[d]=db.attendance[d]||{};db.attendance[d][id]=Number($('dayStatus').value);save();alert('હાજરી સેવ થઈ ગઈ.')};
 $('addAdvance').onclick=()=>{let date=$('advanceDate').value,id=$('advanceWorker').value,amount=Number($('advanceAmount').value);if(!date||!id||!$('advanceAmount').value||amount<=0){alert('તારીખ, મજૂર અને ઉપાડની રકમ દાખલ કરો.');return}db.advances.push({id:'a'+Date.now()+Math.random().toString(16).slice(2,5),date,workerId:id,type:$('advanceType').value,amount});$('advanceAmount').value='';save()};
 $('workerRows').addEventListener('click',e=>{
